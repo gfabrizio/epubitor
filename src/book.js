@@ -169,17 +169,15 @@ export class Book {
         first(body, "h1")?.textContent ||
         first(doc, "title")?.textContent ||
         item.id;
-      const settings = doc
-        .getElementById("epubitor-layout")
-        ?.textContent.match(
-          /margin:([\d.]+)%.*line-height:([\d.]+).*text-indent:([\d.]+)/,
-        );
-      if (settings)
-        this.style = {
-          margin: +settings[1],
-          line: +settings[2],
-          indent: +settings[3],
-        };
+      const css=doc.getElementById("epubitor-layout")?.textContent
+      if(css){
+        const style={}
+        for(const [field,property] of Object.entries({margin:"margin",line:"line-height",indent:"text-indent"})){
+          const value=css.match(new RegExp(property+":([0-9.]+)"))?.[1]
+          if(value!==undefined)style[field]=Number(value)
+        }
+        if(Object.keys(style).length)this.style=style
+      }
       return { title, ref, item, file, doc, body };
     });
   }
@@ -289,7 +287,9 @@ export class Book {
   layout() {
     if (!this.style) return "";
     const { margin, line, indent } = this.style;
-    return `body{margin:${margin}% !important}p{line-height:${line} !important;text-indent:${indent}em !important}`;
+    const body=margin==null?"":`body{margin:${margin}% !important}`
+    const paragraph=(line==null?"":`line-height:${line} !important;`)+(indent==null?"":`text-indent:${indent}em !important`)
+    return body+(paragraph?`p{${paragraph}}`:"")
   }
   render(ch) {
     const tmp = document.createElement("template");
