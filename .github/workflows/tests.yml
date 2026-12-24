@@ -1,0 +1,29 @@
+name: Testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Verificar EPUBs exportados
+        run: |
+          curl -fsSL --retry 3 https://github.com/w3c/epubcheck/releases/download/v5.2.1/epubcheck-5.2.1.zip -o check.zip
+          echo '0532f6291faa2bb729dd253f958868a2a57dbd2c32f881a97c7c980c5940309e  check.zip' | sha256sum --check
+          unzip -q check.zip
+          for file in test-results/*.epub; do
+            java -jar epubcheck-5.2.1/epubcheck.jar "$file"
+          done
