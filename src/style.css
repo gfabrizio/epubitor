@@ -3,7 +3,7 @@
 }
 :root {
   font:
-    14px "Inter Variable",
+    14px Lato,
     sans-serif;
   color: #242330;
   --line: #e6e5ec;
@@ -519,7 +519,7 @@ main.focus .preview {
   outline: none;
 }
 #editor:empty:before {
-  content: "Comece a escrever…";
+  content: attr(data-placeholder);
   color: var(--muted);
 }
 #cover:not([src]) {
@@ -528,4 +528,98 @@ main.focus .preview {
 #details:has(#cover:not([src])) {
   background: linear-gradient(120deg, #493486, #a78eee) no-repeat 18px center /
     48px 72px;
+}
+#locale,
+#theme {
+  flex: none;
+}
+#locale {
+  font-size: 13px;
+  padding-inline: 4px;
+}
+#theme {
+  color: var(--muted);
+}
+:root:not([data-theme="dark"]) .lucide-sun,
+[data-theme="dark"] .lucide-moon {
+  display: none;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #eeedf5;
+  background: #1c1c24;
+  --line: #363641;
+  --muted: #bbb9cb;
+  --pale: #383053;
+  --purple: #c1a9ff;
+  --surface: #23232e;
+}
+[data-theme="dark"] :is(header, #toolbar, .controls, dialog, .stats, nav) {
+  background: var(--surface);
+}
+[data-theme="dark"] aside {
+  background: #19191f;
+}
+[data-theme="dark"] :is(.entry:not(.active), #toolbar, #editor blockquote) {
+  color: #d1cedd;
+}
+[data-theme="dark"]
+  :is(.outline, .controls select, .controls button, .paging button, option) {
+  background: #2c2c38;
+  border-color: #464653;
+}
+[data-theme="dark"] :is(button:not(.primary), select, .entry):hover {
+  background: #393648;
+}
+[data-theme="dark"] .primary {
+  background: #7047df;
+}
+[data-theme="dark"] .primary:hover {
+  background: #6036c8;
+}
+[data-theme="dark"] .preview {
+  background:
+    radial-gradient(#353543 0.8px, transparent 1px) 0 0/16px 16px,
+    #14141c;
+}
+[data-theme="dark"] #saved svg {
+  color: #77d3b1;
+}
+[data-theme="dark"] .danger {
+  color: #ff9bad;
+}
+[data-theme="dark"] #toast {
+  background: #f0edf7;
+  color: #23212b;
+}
+[data-theme="dark"] #editor :where(p, span, h1, h2, h3, div, li) {
+  color: inherit !important;
+  background: transparent !important;
+}
+.controls h2,
+.controls button {
+  flex: none;
+}
+#device {
+  max-width: 60%;
+}
+@media (max-width: 480px) {
+  header {
+    gap: 4px;
+  }
+  header strong {
+    font-size: 0;
+    gap: 0;
+  }
+  header #theme {
+    padding: 6px;
+  }
+  #locale {
+    font-size: 12px;
+  }
+}
+@media (max-width: 350px) {
+  #export svg {
+    display: none;
+  }
 }

@@ -1,10 +1,15 @@
-import "@fontsource-variable/inter/index.css";
+import { t, locale, setLocale, preference, remember } from "./i18n";
+import "@fontsource/lato/latin-400.css";
+import "@fontsource/lato/latin-700.css";
+import { devices } from "./devices";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/latin-700.css";
 import "@fontsource/lora/latin-400-italic.css";
 import "./style.css";
 import {
   createIcons,
+  Moon,
+  Sun,
   Download,
   FolderOpen,
   ChevronDown,
@@ -37,6 +42,8 @@ const $ = (id) => document.getElementById(id);
 const icons = () =>
   createIcons({
     icons: {
+      Moon,
+      Sun,
       Download,
       FolderOpen,
       ChevronDown,
@@ -85,39 +92,48 @@ function toast(message) {
   $("toast").hidden = false;
   toastTimer = setTimeout(() => ($("toast").hidden = true), 4500);
 }
+let status = "Saving…";
+function showStatus(message) {
+  status = message;
+  $("saved").textContent = t(message);
+  if (message === "Saved locally") {
+    $("saved").insertAdjacentHTML(
+      "afterbegin",
+      '<i data-lucide="cloud-check"></i>',
+    );
+    icons();
+  }
+}
 function saveSoon() {
   const id = ++version;
-  $("saved").textContent = "Salvando…";
+  showStatus("Saving…");
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try {
       await set("draft", book.save());
       if (version === id) {
-        $("saved").innerHTML =
-          '<i data-lucide="cloud-check"></i> Salvo localmente';
-        icons();
+        showStatus("Saved locally");
       }
     } catch {
-      if (version === id)
-        $("saved").textContent = "Falha ao salvar • Exporte o EPUB";
+      if (version === id) showStatus("Save failed • Export your EPUB");
     }
   }, 450);
 }
 function stats() {
   const s = editor.innerText.trim();
-  $("words").textContent = (s ? s.split(/\s+/).length : 0) + " palavras";
-  $("chars").textContent = s.length + " caracteres";
+  $("words").textContent = (s ? s.split(/\s+/).length : 0) + " " + t("words");
+  $("chars").textContent = s.length + " " + t("characters");
 }
 function list() {
   $("filename").textContent = book.get("title") + ".epub";
   $("title").textContent = book.get("title");
-  $("author").textContent = book.get("creator") || "Adicionar autor";
+  $("author").textContent = book.get("creator") || t("Add author");
   if (book.cover) $("cover").src = book.url(book.cover);
   else $("cover").removeAttribute("src");
   $("chapters").innerHTML = book.chapters
     .map(
       (ch, i) =>
-        `<div class="entry ${i === index ? "active" : ""}"><button><i data-lucide="file-text"></i><span>${escapeText(ch.title)}</span></button><button title="Opções do capítulo ${i + 1}"><i data-lucide="ellipsis"></i></button></div>`,
+        `<div class="entry ${i === index ? "active" : ""}"><button><i data-lucide="file-text"></i><span>${escapeText(ch.title)}</span></button><button title="${t("Chapter options")} ${i + 1}"><i data-lucide="ellipsis"></i></button></div>`,
     )
     .join("");
   Array.from($("chapters").children).forEach((row, i) => {
@@ -133,7 +149,9 @@ function select(i) {
   index = i;
   page = 0;
   list();
-  $("chapterNo").textContent = "Capítulo " + String(i + 1).padStart(2, "0");
+  $("chapterNo").textContent =
+    t("Chapter") + " " + String(i + 1).padStart(2, "0");
+  editor.lang = book.get("language") || "und";
   editor.innerHTML = book.render(chapter());
   editor.parentNode.scrollTop = 0;
   stats();
@@ -161,14 +179,53 @@ function tab(name) {
 for (const name of ["Book", "Edit", "Preview"])
   $("show" + name).onclick = () => tab(name.toLowerCase());
 $("focus").onclick = () => main.classList.toggle("focus");
-const profiles = [
-  [440, 586],
-  [387, 516],
-  [400, 533],
-  [466, 619],
-];
+function deviceOptions() {
+  const selected = $("device").value || preference("device", devices[0].name);
+  $("device").replaceChildren(
+    ...devices.map(({ name }) => new Option(t(name), name)),
+  );
+  if (devices.some((d) => d.name === selected)) $("device").value = selected;
+}
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("theme").title = t(
+    theme === "dark" ? "Switch to light mode" : "Switch to dark mode",
+  );
+}
+function translate() {
+  setLocale($("locale").value);
+  deviceOptions();
+  applyTheme(document.documentElement.dataset.theme);
+  $("open").title = t("Open EPUB");
+  editor.dataset.placeholder = t("Start writing…");
+  if (!book) return;
+  list();
+  $("chapterNo").textContent =
+    t("Chapter") + " " + String(index + 1).padStart(2, "0");
+  stats();
+  paginate();
+  showStatus(status);
+}
+$("theme").onclick = () => {
+  const theme =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(theme);
+  remember("theme", theme);
+};
+$("locale").value = locale;
+$("locale").onchange = () => {
+  translate();
+  remember("locale", locale);
+};
+applyTheme(
+  preference(
+    "theme",
+    matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+  ),
+);
+translate();
 function fit() {
-  const [w, h] = profiles[$("device").selectedIndex];
+  const { width: w, height: h } = devices[$("device").selectedIndex];
   $("reader").style.transform =
     "scale(" +
     Math.min(
@@ -186,15 +243,18 @@ function paginate() {
   total = Math.max(1, Math.round(d.body.scrollWidth / step));
   page = Math.min(Math.max(0, page), total - 1);
   d.body.style.transform = "translateX(" + -page * step + "px)";
-  $("page").textContent = "Página " + (page + 1) + " de " + total;
+  $("page").textContent =
+    t("Page") + " " + (page + 1) + " " + t("of") + " " + total;
   $("prev").disabled = !page && !index;
   $("next").disabled = page === total - 1 && index === book.chapters.length - 1;
 }
 function preview() {
-  const [w, h] = profiles[$("device").selectedIndex];
+  const { width: w, height: h } = devices[$("device").selectedIndex];
   frame.width = w;
   frame.height = h;
-  $("brand").textContent = $("device").selectedIndex < 2 ? "kindle" : "kobo";
+  const device = devices[$("device").selectedIndex];
+  $("brand").textContent = device.brand || "kindle";
+  frame.style.filter = device.color ? "saturate(.68)" : "grayscale(1)";
   const d = frame.contentDocument;
   if (!stage.clientWidth) return;
   d.body.style.cssText = "";
@@ -219,6 +279,7 @@ function preview() {
   paginate();
 }
 $("device").onchange = () => {
+  remember("device", $("device").value);
   page = 0;
   preview();
 };
@@ -275,7 +336,7 @@ document.onselectionchange = () => {
       .classList.toggle("on", document.queryCommandState(cmd));
 };
 function modal(title, content, submit, callback) {
-  form.innerHTML = `<div class="row"><h2 id="modalTitle">${title}</h2><button type="button" title="Fechar" id="close"><i data-lucide="x"></i></button></div>${content}${submit ? '<button class="primary">' + submit + "</button>" : ""}`;
+  form.innerHTML = `<div class="row"><h2 id="modalTitle">${title}</h2><button type="button" title="${t("Close")}" id="close"><i data-lucide="x"></i></button></div>${content}${submit ? '<button class="primary">' + submit + "</button>" : ""}`;
   dialog.setAttribute("aria-labelledby", "modalTitle");
   $("close").onclick = () => dialog.close();
   form.onsubmit = (e) => {
@@ -299,8 +360,8 @@ $("align").onclick = () => {
     ? getSelection().getRangeAt(0).cloneRange()
     : null;
   modal(
-    "Alinhamento",
-    ["Esquerda", "Centralizado", "Direita", "Justificado"]
+    t("Alignment"),
+    [t("Left"), t("Center"), t("Right"), t("Justify")]
       .map(
         (s, i) => '<button type="button" id="al' + i + '">' + s + "</button>",
       )
@@ -321,12 +382,16 @@ $("align").onclick = () => {
 $("layout").onclick = () => {
   const { margin = 6, line = 1.55, indent = 0 } = book.style || {};
   modal(
-    "Layout do livro",
-    slider("Margens (%)", "margin", 0, 15, 1, margin) +
-      slider("Entrelinhas", "line", 1, 2.5, 0.05, line) +
-      slider("Recuo (em)", "indent", 0, 4, 0.25, indent) +
-      "<p>Aplica a todos os capítulos e ao EPUB exportado. Confira o resultado na prévia.</p>",
-    "Aplicar",
+    t("Book layout"),
+    slider(t("Margins (%)"), "margin", 0, 15, 1, margin) +
+      slider(t("Line spacing"), "line", 1, 2.5, 0.05, line) +
+      slider(t("Indent (em)"), "indent", 0, 4, 0.25, indent) +
+      "<p>" +
+      t(
+        "Applies to all chapters and the exported EPUB. Check the result in the preview.",
+      ) +
+      "</p>",
+    t("Apply"),
     () => {
       book.style = {
         margin: +$("margin").value,
@@ -341,10 +406,20 @@ $("layout").onclick = () => {
 };
 $("type").onclick = () => {
   modal(
-    "Simulação de leitura",
-    slider("Tamanho da fonte", "size", 14, 32, 1, size) +
-      '<label>Fonte<select id="font"><option value="Georgia">Serifada</option><option value="Arial">Sem serifa</option></select></label><p>Estimativa visual. O aparelho e a conversão do KDP podem alterar a paginação. Estes ajustes afetam só a prévia.</p>',
-    "Aplicar",
+    t("Reading simulation"),
+    slider(t("Font size"), "size", 14, 32, 1, size) +
+      "<label>" +
+      t("Font") +
+      '<select id="font"><option value="Georgia">' +
+      t("Serif") +
+      '</option><option value="Arial">' +
+      t("Sans serif") +
+      "</option></select></label><p>" +
+      t(
+        "This preview is an estimate. Devices and KDP conversion may change pagination. These settings only affect the preview.",
+      ) +
+      "</p>",
+    t("Apply"),
     () => {
       font = $("font").value;
       size = +$("size").value;
@@ -355,15 +430,21 @@ $("type").onclick = () => {
 };
 function metadata(fresh) {
   modal(
-    fresh ? "Novo livro" : "Dados do livro",
-    field("Título", "bookTitle", fresh ? "" : book.get("title")) +
-      field("Autor", "writer", fresh ? "" : book.get("creator")) +
-      field("Idioma", "lang", fresh ? "pt-BR" : book.get("language")) +
-      '<label>Capa (JPG ou PNG)<input type="file" id="coverFile" accept="image/jpeg,image/png"></label>' +
+    fresh ? t("New book") : t("Book details"),
+    field(t("Title"), "bookTitle", fresh ? "" : book.get("title")) +
+      field(t("Author"), "writer", fresh ? "" : book.get("creator")) +
+      field(t("Language"), "lang", fresh ? locale : book.get("language")) +
+      "<label>" +
+      t("Cover (JPG or PNG)") +
+      '<input type="file" id="coverFile" accept="image/jpeg,image/png"></label>' +
       (fresh
-        ? "<p>O novo livro substituirá o rascunho local. Exporte o atual antes de continuar.</p>"
+        ? "<p>" +
+          t(
+            "The new book will replace your local draft. Export your current book first.",
+          ) +
+          "</p>"
         : ""),
-    fresh ? "Criar livro" : "Salvar",
+    fresh ? t("Create book") : t("Save"),
     async () => {
       const values = ["bookTitle", "writer", "lang"].map((id) =>
         $(id).value.trim(),
@@ -381,7 +462,7 @@ function metadata(fresh) {
           decoded.close();
           target.setCover(new Uint8Array(await file.arrayBuffer()), file.type);
         } catch {
-          toast("Capa inválida. Escolha uma imagem JPG ou PNG de até 15 MB.");
+          toast(t("Invalid cover. Choose a JPG or PNG up to 15 MB."));
           return;
         }
       }
@@ -400,8 +481,12 @@ $("new").onclick = () => metadata(true);
 $("details").onclick = () => metadata(false);
 $("fileMenu").onclick = () => {
   modal(
-    "Livro",
-    '<button id="editDetails" type="button">Dados do livro</button><button type="button" id="start">Novo livro</button>',
+    t("Book"),
+    '<button id="editDetails" type="button">' +
+      t("Book details") +
+      '</button><button type="button" id="start">' +
+      t("New book") +
+      "</button>",
   );
   $("editDetails").onclick = () => metadata(false);
   $("start").onclick = () => metadata(true);
@@ -410,17 +495,22 @@ function manage(i) {
   const add = i === undefined;
   const ch = book.chapters[i];
   modal(
-    add ? "Adicionar capítulo" : "Editar capítulo",
+    add ? t("Add chapter") : t("Edit chapter"),
     field(
-      "Título no sumário",
+      t("Title in contents"),
       "name",
-      ch?.title || "Capítulo " + (book.chapters.length + 1),
+      ch?.title ||
+        t("Chapter", book.get("language")) + " " + (book.chapters.length + 1),
     ) +
       (add
         ? ""
-        : `<label>Posição<input id="position" required type="number" min="1" max="${book.chapters.length}" value="${i + 1}"></label>${book.chapters.length > 1 ? '<button type="button" class="danger" id="remove">Excluir capítulo</button>' : ""}`) +
-      "<p>Alterar a estrutura recria o sumário com uma entrada por arquivo de leitura.</p>",
-    add ? "Adicionar" : "Salvar",
+        : `<label>${t("Position")}<input id="position" required type="number" min="1" max="${book.chapters.length}" value="${i + 1}"></label>${book.chapters.length > 1 ? '<button type="button" class="danger" id="remove">' + t("Delete chapter") + "</button>" : ""}`) +
+      "<p>" +
+      t(
+        "Changing the structure rebuilds the table of contents with one entry per reading file.",
+      ) +
+      "</p>",
+    add ? t("Add") : t("Save"),
     () => {
       const name = $("name").value.trim();
       if (add) {
@@ -447,9 +537,13 @@ function manage(i) {
   if ($("remove"))
     $("remove").onclick = () =>
       modal(
-        "Excluir capítulo?",
-        "<p>O capítulo sairá da sequência de leitura e do sumário.</p>",
-        "Confirmar exclusão",
+        t("Delete chapter?"),
+        "<p>" +
+          t(
+            "This removes the chapter from the reading order and table of contents.",
+          ) +
+          "</p>",
+        t("Confirm deletion"),
         () => {
           ch.ref.remove();
           book.chapters.splice(i, 1);
@@ -464,25 +558,26 @@ function manage(i) {
       );
 }
 $("add").onclick = () => manage();
-$("open").title = "Abrir EPUB";
 $("open").onclick = () => $("upload").click();
 $("upload").onchange = async (e) => {
   const file = e.target.files[0];
   e.target.value = "";
   if (!file) return;
   try {
-    if (file.size > 100000000) throw Error("Arquivo maior que 100 MB.");
+    if (file.size > 100000000) throw Error(t("File exceeds 100 MB."));
     const b = openBook(new Uint8Array(await file.arrayBuffer()));
     modal(
-      "Abrir EPUB?",
+      t("Open EPUB?"),
       "<p>" +
         escapeText(b.get("title")) +
-        " substituirá o rascunho local. Exporte o atual antes de continuar.</p>",
-      "Abrir livro",
+        " " +
+        t("will replace your local draft. Export your current book first.") +
+        "</p>",
+      t("Open book"),
       () => activate(b),
     );
   } catch (err) {
-    toast("Não foi possível abrir o EPUB. " + err.message);
+    toast(t("Could not open EPUB.") + " " + err.message);
   }
 };
 $("export").onclick = () => {
@@ -509,7 +604,7 @@ async function init() {
     book = sample();
     select(0);
     tab("edit");
-    toast("Falha ao recuperar rascunho. Exibindo exemplo.");
+    toast(t("Could not restore the draft. Showing the sample book."));
   }
 }
 init();

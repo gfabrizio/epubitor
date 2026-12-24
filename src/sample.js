@@ -1,38 +1,38 @@
 import { createBook } from "./book";
 export function sample() {
-  const b = createBook("Além da Neblina", "Clara Mendes");
+  const b = createBook("Beyond the Mist", "Clara Mendes");
   const names = [
-    "O farol",
-    "A carta",
-    "Maré baixa",
-    "O visitante",
-    "A travessia",
-    "Ilha de vidro",
-    "Depois da chuva",
-    "O regresso",
+    "The lighthouse",
+    "The letter",
+    "Low tide",
+    "The visitor",
+    "The crossing",
+    "Glass Island",
+    "After the rain",
+    "The return",
   ];
   const scenes = [
-    "A neblina chegou antes do amanhecer. Desceu pelas encostas, cobriu os telhados de ardósia e engoliu, uma a uma, as luzes do porto.",
-    "O envelope estava preso debaixo da porta. A letra miúda no verso era a de seu pai.",
-    "Quando a água recuou, revelou os degraus de pedra que ninguém via havia vinte anos.",
-    "Três batidas na janela. Do lado de fora, um homem erguia uma lanterna apagada.",
-    "Partiram sem acender as luzes do barco. Ana segurava a bússola com as duas mãos.",
-    "De perto, o que parecia vidro era uma camada de sal sobre os rochedos.",
-    "Ao meio-dia, a chuva parou. Pela primeira vez em semanas, Ana conseguiu ver o continente.",
-    "O porto parecia menor. No alto do morro, uma luz piscou três vezes em sinal de boas-vindas.",
+    "The mist arrived before dawn. It drifted down the slopes, covered the slate roofs and swallowed the lights of the harbor one by one.",
+    "An envelope lay wedged beneath the door. The tiny script on the back was her father’s.",
+    "As the water receded, a flight of stone steps emerged for the first time in twenty years.",
+    "Three knocks on the window. Outside, a man held up an unlit lantern.",
+    "They left without turning on the boat’s lights. Ana held the compass in both hands.",
+    "Up close, the glass turned out to be a crust of salt on the rocks.",
+    "The rain stopped at noon. For the first time in weeks, Ana could see the mainland.",
+    "The harbor seemed smaller. High on the hill a light flashed three times in welcome.",
   ];
   const ch = b.chapters[0];
   ch.title = names[0];
   ch.doc.querySelector("title").textContent = ch.title;
   b.edit(
     ch,
-    `<h1>O farol</h1><p>${scenes[0]}</p>
- <p>Do alto da torre, Ana observava o mundo desaparecer. Havia algo de reconfortante naquela manhã cinzenta, como se o mar tivesse decidido guardar segredo por mais um dia.</p>
- <p>Fazia três meses que ela voltara à vila. Três meses desde que recebera as chaves do farol e uma única instrução, escrita à mão num pedaço de papel dobrado ao meio.</p>
- <blockquote>“Mantenha a luz acesa, mesmo quando não houver ninguém para vê-la.”</blockquote>
- <p>Seu pai sempre fora um homem de poucas palavras. Mesmo assim, Ana sentia que faltava uma parte daquela mensagem.</p>
- <p>Guardou o papel no bolso do casaco e começou a descer a escada em espiral. Cento e doze degraus de ferro, gastos por gerações de faroleiros.</p>
- <p>Ao chegar ao último degrau, ouviu o sino. Um som grave, distante, vindo do lado errado da baía.</p>`,
+    `<h1>${ch.title}</h1><p>${scenes[0]}</p>
+  <p>From the top of the tower, Ana watched the world disappear. There was something comforting about this gray morning, as if the sea had agreed to keep its secret for one more day.</p>
+  <p>Three months had passed since she came back to the village. Three months since she received the keys to the lighthouse and a single instruction, written by hand on a folded slip of paper.</p>
+  <blockquote>“Keep the light burning, even when there’s no one there to see it.”</blockquote>
+  <p>Her father had always been a man of few words. Even so, Ana felt that part of the message was missing.</p>
+  <p>She slipped the paper into her coat pocket and began to descend the spiral staircase. A hundred and twelve iron steps worn smooth by generations of lighthouse keepers.</p>
+  <p>On the last step she heard the bell. A low, distant sound coming from the wrong side of the bay.</p>`,
   );
   names
     .slice(1)
@@ -70,8 +70,8 @@ export function sample() {
   g.textAlign = "center";
   g.fillStyle = "white";
   g.font = "72px Georgia";
-  g.fillText("ALÉM DA", 300, 154);
-  g.fillText("NEBLINA", 300, 235);
+  g.fillText("BEYOND", 300, 154);
+  g.fillText("THE MIST", 300, 235);
   g.font = "30px Georgia";
   g.fillText("CLARA MENDES", 300, 843);
   b.cover = "EPUB/cover.jpg";

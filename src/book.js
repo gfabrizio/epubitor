@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
 import DOMPurify from "dompurify";
 
@@ -5,7 +6,7 @@ const htmlNS = "http://www.w3.org/1999/xhtml",
   dc = "http://purl.org/dc/elements/1.1/";
 const xml = (s) => {
   const d = new DOMParser().parseFromString(s, "application/xml");
-  if (d.querySelector("parsererror")) throw Error("XML inválido no livro.");
+  if (d.querySelector("parsererror")) throw Error(t("Invalid XML in book."));
   return d;
 };
 const serialize = (node) => new XMLSerializer().serializeToString(node);
@@ -65,7 +66,7 @@ export function clean(s) {
     SANITIZE_NAMED_PROPS: false,
   });
 }
-export function createBook(title, author, lang = "pt-BR") {
+export function createBook(title, author, lang = "en") {
   const files = {
     "META-INF/container.xml": strToU8(
       '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="EPUB/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
@@ -76,15 +77,17 @@ export function createBook(title, author, lang = "pt-BR") {
     "EPUB/nav.xhtml": strToU8(
       serialize(
         page(
-          "Sumário",
-          '<nav epub:type="toc"><h1>Sumário</h1><ol/></nav>',
+          t("Contents", lang),
+          '<nav epub:type="toc"><h1>' +
+            t("Contents", lang) +
+            "</h1><ol/></nav>",
           lang,
         ),
       ),
     ),
   };
   const book = new Book(files);
-  book.add("Capítulo 1");
+  book.add(t("Chapter", lang) + " 1");
   book.style = { margin: 6, line: 1.55, indent: 0 };
   return book;
 }
@@ -96,16 +99,14 @@ export function openBook(bytes) {
         (total += entry.originalSize) > 150000000 ||
         entry.name.split("/").includes("..")
       )
-        throw Error("Arquivo muito grande ou caminho inválido.");
+        throw Error(t("File too large or invalid path."));
       return true;
     },
   });
   if (files["META-INF/encryption.xml"])
-    throw Error(
-      "Conteúdo criptografado ou fontes ofuscadas não são suportados.",
-    );
+    throw Error(t("Encrypted content and obfuscated fonts are unsupported."));
   const b = new Book(files);
-  if (!b.chapters.length) throw Error("Nenhum capítulo encontrado.");
+  if (!b.chapters.length) throw Error(t("No chapters found."));
   return b;
 }
 export class Book {
@@ -157,12 +158,12 @@ export class Book {
     this.chapters = all(this.spine, "itemref").map((ref) => {
       const item = items.find((i) => i.id === ref.getAttribute("idref"));
       if (item?.getAttribute("media-type") !== "application/xhtml+xml")
-        throw Error("A sequência de leitura precisa usar XHTML.");
+        throw Error(t("Reading order must use XHTML."));
       const file = path(this.base, item.getAttribute("href"));
       const doc =
         this.tocs.find((t) => t.file === file)?.doc || this.read(file);
       const body = first(doc, "body");
-      if (!body) throw Error("Capítulo sem corpo de texto.");
+      if (!body) throw Error(t("Missing chapter body."));
       const title =
         labels.get(file) ||
         first(body, "h1")?.textContent ||
@@ -183,7 +184,8 @@ export class Book {
     });
   }
   read(file) {
-    if (!this.files[file]) throw Error("EPUB incompleto. Falta " + file);
+    if (!this.files[file])
+      throw Error(t("Incomplete EPUB. Missing") + " " + file);
     return xml(strFromU8(this.files[file]));
   }
   get(name) {

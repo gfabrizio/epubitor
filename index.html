@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -7,7 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob:; connect-src 'self' ws://localhost:*; object-src 'none'; base-uri 'none'"
     />
-    <title>Epubitor • Editor de EPUB</title>
+    <title>Epubitor • EPUB editor</title>
   </head>
   <body>
     <header>
@@ -21,21 +21,32 @@
         >Epubitor</strong
       >
       <b class="divider"></b
-      ><button id="fileMenu" title="Menu do livro">
+      ><button id="fileMenu" title="Book menu">
         <span id="filename"></span><i data-lucide="chevron-down"></i>
       </button>
       <span id="saved" role="status"></span>
+      <select
+        id="locale"
+        aria-label="Interface language"
+        title="Interface language"
+      >
+        <option value="en" lang="en">EN</option>
+        <option value="pt-BR" lang="pt-BR">PT-BR</option>
+      </select>
+      <button id="theme">
+        <i data-lucide="moon"></i><i data-lucide="sun"></i>
+      </button>
       <button id="open" class="outline">
-        <i data-lucide="folder-open"></i><span>Abrir</span>
+        <i data-lucide="folder-open"></i><span>Open</span>
       </button>
       <button id="export" class="primary">
-        <i data-lucide="download"></i>Exportar EPUB
+        <i data-lucide="download"></i>Export EPUB
       </button>
       <input hidden id="upload" type="file" accept=".epub" />
     </header>
     <nav>
-      <button id="showBook">Livro</button><button id="showEdit">Editor</button
-      ><button id="showPreview">Prévia</button>
+      <button id="showBook">Book</button><button id="showEdit">Editor</button
+      ><button id="showPreview">Preview</button>
     </nav>
     <main data-tab="edit">
       <aside>
@@ -46,45 +57,45 @@
         </button>
         <section class="toc">
           <div class="row">
-            <h2>Sumário</h2>
-            <button id="add" title="Adicionar capítulo">
+            <h2>Contents</h2>
+            <button id="add" title="Add chapter">
               <i data-lucide="plus"></i>
             </button>
           </div>
           <div id="chapters"></div>
         </section>
         <footer>
-          <button id="new"><i data-lucide="file-plus-2"></i>Novo livro</button
+          <button id="new"><i data-lucide="file-plus-2"></i>New book</button
           ><button id="layout">
-            <i data-lucide="sliders-horizontal"></i>Layout do livro
+            <i data-lucide="sliders-horizontal"></i>Book layout
           </button>
         </footer>
       </aside>
       <article>
         <div id="toolbar" tabindex="0">
-          <button data-cmd="undo" title="Desfazer">
+          <button data-cmd="undo" title="Undo">
             <i data-lucide="undo-2"></i></button
-          ><button data-cmd="redo" title="Refazer">
+          ><button data-cmd="redo" title="Redo">
             <i data-lucide="redo-2"></i></button
           ><b class="divider"></b>
-          <select id="format" aria-label="Estilo">
-            <option value="p">Parágrafo</option>
-            <option value="h1">Título 1</option>
-            <option value="h2">Título 2</option>
-            <option value="h3">Título 3</option></select
+          <select id="format" aria-label="Style">
+            <option value="p">Paragraph</option>
+            <option value="h1">Heading 1</option>
+            <option value="h2">Heading 2</option>
+            <option value="h3">Heading 3</option></select
           ><b class="divider"></b>
-          <button data-cmd="bold" title="Negrito">
+          <button data-cmd="bold" title="Bold">
             <i data-lucide="bold"></i></button
-          ><button data-cmd="italic" title="Itálico">
+          ><button data-cmd="italic" title="Italic">
             <i data-lucide="italic"></i></button
-          ><button data-cmd="underline" title="Sublinhado">
+          ><button data-cmd="underline" title="Underline">
             <i data-lucide="underline"></i></button
           ><b class="divider"></b>
-          <button id="align" title="Alinhamento">
+          <button id="align" title="Alignment">
             <i data-lucide="align-left"></i></button
-          ><button data-cmd="insertUnorderedList" title="Lista">
+          ><button data-cmd="insertUnorderedList" title="List">
             <i data-lucide="list"></i></button
-          ><button id="quote" title="Citação">
+          ><button id="quote" title="Quote">
             <i data-lucide="quote"></i>
           </button>
         </div>
@@ -93,42 +104,38 @@
           <div
             contenteditable="true"
             role="textbox"
-            aria-label="Texto do capítulo"
+            aria-label="Chapter text"
             aria-multiline="true"
             id="editor"
           ></div>
         </div>
         <div class="stats">
           <span id="words"></span><span id="chars"></span
-          ><button id="focus" title="Alternar modo de foco">
+          ><button id="focus" title="Toggle focus mode">
             <i data-lucide="maximize-2"></i>
           </button>
         </div>
       </article>
       <section class="preview">
         <div class="controls">
-          <h2><i data-lucide="eye"></i>Prévia</h2>
-          <select id="device" aria-label="Dispositivo">
-            <option>Kindle Paperwhite</option>
-            <option>Kindle Básico</option>
-            <option>Kobo Clara</option>
-            <option>Kobo Libra</option></select
-          ><button id="type" title="Ajustar leitura">Aa</button>
+          <h2><i data-lucide="eye"></i>Preview</h2>
+          <select id="device" aria-label="Device"></select
+          ><button id="type" title="Reading settings">Aa</button>
         </div>
         <div id="stage">
           <div id="reader">
             <iframe
-              title="Prévia simulada"
+              title="Simulated preview"
               sandbox="allow-same-origin"
             ></iframe>
             <div id="brand"></div>
           </div>
         </div>
         <div class="paging">
-          <button title="Página anterior" id="prev">
+          <button title="Previous page" id="prev">
             <i data-lucide="chevron-left"></i></button
           ><span id="page"></span
-          ><button title="Próxima página" id="next">
+          ><button title="Next page" id="next">
             <i data-lucide="chevron-right"></i>
           </button>
         </div>
