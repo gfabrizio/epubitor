@@ -2,8 +2,8 @@
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob:; connect-src 'self' ws://localhost:*; object-src 'none'; base-uri 'none'"><title>Epubitor • Editor de EPUB</title></head>
 <body>
 <header>
-<strong><svg width="32" height="32" viewBox="0 0 32 32" fill="#7047e8"><rect width="32" height="32" rx="9"/><path d="M6 8Q12 8 15 11V25Q12 22 6 22ZM17 11Q20 8 26 8V22Q20 22 17 25Z" fill="white"/></svg>Epubitor</strong>
-<b class="divider"></b><button id="fileMenu"><span id="filename"></span><i data-lucide="chevron-down"></i></button>
+<strong role="heading" aria-level="1"><svg width="32" height="32" viewBox="0 0 32 32" fill="#7047e8"><rect width="32" height="32" rx="9"/><path d="M6 8Q12 8 15 11V25Q12 22 6 22ZM17 11Q20 8 26 8V22Q20 22 17 25Z" fill="white"/></svg>Epubitor</strong>
+<b class="divider"></b><button id="fileMenu" title="Menu do livro"><span id="filename"></span><i data-lucide="chevron-down"></i></button>
 <span id="saved" role="status"></span>
 <button id="open" class="outline"><i data-lucide="folder-open"></i><span>Abrir</span></button>
 <button id="export" class="primary"><i data-lucide="download"></i>Exportar EPUB</button>
@@ -17,13 +17,13 @@
 <footer><button id="new"><i data-lucide="file-plus-2"></i>Novo livro</button><button id="layout"><i data-lucide="sliders-horizontal"></i>Layout do livro</button></footer>
 </aside>
 <article>
-<div id="toolbar">
+<div id="toolbar" tabindex="0">
 <button data-cmd="undo" title="Desfazer"><i data-lucide="undo-2"></i></button><button data-cmd="redo" title="Refazer"><i data-lucide="redo-2"></i></button><b class="divider"></b>
 <select id="format" aria-label="Estilo"><option value="p">Parágrafo</option><option value="h1">Título 1</option><option value="h2">Título 2</option><option value="h3">Título 3</option></select><b class="divider"></b>
 <button data-cmd="bold" title="Negrito"><i data-lucide="bold"></i></button><button data-cmd="italic" title="Itálico"><i data-lucide="italic"></i></button><button data-cmd="underline" title="Sublinhado"><i data-lucide="underline"></i></button><b class="divider"></b>
 <button id="align" title="Alinhamento"><i data-lucide="align-left"></i></button><button data-cmd="insertUnorderedList" title="Lista"><i data-lucide="list"></i></button><button id="quote" title="Citação"><i data-lucide="quote"></i></button>
 </div>
-<div class="paper"><div id="chapterNo"></div><div contenteditable="true" role="textbox" aria-label="Texto do capítulo" aria-multiline="true" id="editor"></div></div>
+<div class="paper" tabindex="0"><div id="chapterNo"></div><div contenteditable="true" role="textbox" aria-label="Texto do capítulo" aria-multiline="true" id="editor"></div></div>
 <div class="stats"><span id="words"></span><span id="chars"></span><button id="focus" title="Alternar modo de foco"><i data-lucide="maximize-2"></i></button></div>
 </article>
 <section class="preview">
