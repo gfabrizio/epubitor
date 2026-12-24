@@ -1,0 +1,156 @@
+#review {
+  color: var(--purple);
+  font-weight: 700;
+}
+#reviewDialog {
+  width: min(650px, 95vw);
+  max-height: 93dvh;
+  padding: 22px 26px;
+  overflow-wrap: anywhere;
+}
+#reviewDialog [hidden] {
+  display: none;
+}
+#reviewDialog :is(label, select, input) {
+  min-width: 0;
+}
+#reviewDialog :is(select, input:not([type="checkbox"])) {
+  width: 100%;
+  font-size: 14px;
+}
+#reviewDialog p,
+#reviewDialog small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+#reviewDialog p:empty {
+  display: none;
+}
+#reviewDialog h2 {
+  font-size: 21px;
+}
+.reviewHead,
+.promptHead,
+.reviewActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reviewHead {
+  margin-bottom: 14px;
+}
+#dismiss {
+  font-size: 23px;
+  padding: 0 8px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#prompt {
+  font:
+    14px/1.55 Lato,
+    sans-serif;
+  color: inherit;
+  background: transparent;
+  width: 100%;
+  resize: vertical;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 10px;
+}
+#resetPrompt {
+  color: var(--purple);
+  font-size: 13px;
+}
+.disclosure {
+  background: var(--pale);
+  padding: 12px;
+  border-radius: 8px;
+}
+#reviewDialog .disclosure {
+  color: inherit;
+}
+#reviewProgress progress {
+  width: 100%;
+  accent-color: var(--purple);
+}
+#reviewProgress button {
+  margin-top: 16px;
+}
+#reviewDialog #reviewError {
+  color: #b83247;
+  margin-top: 12px;
+}
+[data-theme="dark"] #reviewDialog #reviewError {
+  color: #ffa4b4;
+}
+#reviewReport h3,
+#reviewReport h4 {
+  margin: 15px 0 7px;
+}
+#reviewReport ul {
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.pick input {
+  accent-color: var(--purple);
+}
+.pick span {
+  flex: 1;
+  min-width: 0;
+}
+.pick del,
+.pick ins {
+  display: block;
+  padding: 7px;
+  margin: 5px 0;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  border-radius: 5px;
+}
+.pick del {
+  background: #d55b6022;
+}
+.pick ins {
+  background: #31aa7026;
+  text-decoration: none;
+}
+#reviewReport .reviewActions {
+  position: sticky;
+  bottom: -22px;
+  background: Canvas;
+  color: CanvasText;
+  padding: 14px 0;
+}
+[data-theme="dark"] #reviewReport .reviewActions {
+  background: var(--surface);
+  color: inherit;
+}
+@media (max-width: 560px) {
+  #reviewDialog {
+    padding: 15px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .reviewActions {
+    flex-wrap: wrap;
+  }
+  #reviewReport .reviewActions {
+    bottom: -15px;
+  }
+}
