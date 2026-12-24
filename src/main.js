@@ -1,3 +1,4 @@
+import { openReview } from "./review";
 import { t, locale, setLocale, preference, remember } from "./i18n";
 import "@fontsource/lato/latin-400.css";
 import "@fontsource/lato/latin-700.css";
@@ -8,6 +9,7 @@ import "@fontsource/lora/latin-400-italic.css";
 import "./style.css";
 import {
   createIcons,
+  Sparkles,
   Moon,
   Sun,
   Download,
@@ -42,6 +44,7 @@ const $ = (id) => document.getElementById(id);
 const icons = () =>
   createIcons({
     icons: {
+      Sparkles,
       Moon,
       Sun,
       Download,
@@ -580,19 +583,21 @@ $("upload").onchange = async (e) => {
     toast(t("Could not open EPUB.") + " " + err.message);
   }
 };
-$("export").onclick = () => {
+$("review").onclick = () => openReview(book, index, download);
+$("export").onclick = () => download(book.save(), $("filename").textContent);
+function download(bytes, filename) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
-    new Blob([book.save()], { type: "application/epub+zip" }),
+    new Blob([bytes], { type: "application/epub+zip" }),
   );
-  link.download = $("filename").textContent;
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-};
+}
 document.onkeydown = (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "s") {
     e.preventDefault();
-    $("export").click();
+    if (!document.querySelector("dialog[open]")) $("export").click();
   }
 };
 async function init() {
