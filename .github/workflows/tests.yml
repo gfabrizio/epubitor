@@ -1,4 +1,4 @@
-name: Testes
+name: Tests
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
-      - name: Verificar EPUBs exportados
+      - name: Validate exported EPUB files
         run: |
           curl -fsSL --retry 3 https://github.com/w3c/epubcheck/releases/download/v5.2.1/epubcheck-5.2.1.zip -o check.zip
           echo '0532f6291faa2bb729dd253f958868a2a57dbd2c32f881a97c7c980c5940309e  check.zip' | sha256sum --check
