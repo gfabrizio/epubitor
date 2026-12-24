@@ -38,7 +38,6 @@ select {
 }
 button,
 header,
-strong,
 .row,
 .stats,
 .paging,
@@ -76,7 +75,8 @@ header {
   padding: 0 24px;
   gap: 12px;
 }
-strong {
+header h1 {
+  margin: 0;
   font-size: 21px;
   letter-spacing: -0.9px;
   margin-right: 6px;
@@ -482,7 +482,7 @@ main.focus .preview {
     gap: 6px;
     height: 58px;
   }
-  strong {
+  header h1 {
     font-size: 17px;
     margin-right: auto;
   }
@@ -606,10 +606,6 @@ main.focus .preview {
 @media (max-width: 480px) {
   header {
     gap: 4px;
-  }
-  header strong {
-    font-size: 0;
-    gap: 0;
   }
   header #theme {
     padding: 6px;
