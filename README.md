@@ -32,7 +32,19 @@ Open the URL printed by Vite. The first session includes an editable sample book
 4. Pick a device and use the arrows to turn pages. Page numbers restart in each chapter.
 5. Select **Export EPUB** or press **Ctrl+S** or **⌘S** to download a copy. Review it in Kindle Previewer and on your target devices before publishing.
 
-The browser stores **one local EPUB draft** in IndexedDB. Wait for **Saved locally** before closing the tab. Download a copy before switching books, changing browsers or clearing site data. The editor processes manuscripts locally.
+The browser stores **one local EPUB draft** in IndexedDB. Wait for **Saved locally** before closing the tab. Download a copy before switching books, changing browsers or clearing site data. Editing and EPUB export run locally. AI review is optional and sends selected content to your provider only when you start a review.
+
+## AI review (local preview)
+
+Run `npm run dev` on localhost. Choose **AI review** at the bottom of the book sidebar. On small screens, open **Book** first.
+
+1. Select **Try local demo** to inspect simulated suggestions and test downloading a copy without a key or network request.
+2. For an actual review, choose OpenAI, DeepSeek or OpenRouter. Enter your own provider API key and an available model ID. OpenAI uses the Responses API with a [Platform API key](https://developers.openai.com/codex/auth/). A Codex or ChatGPT session token cannot be used here. DeepSeek and OpenRouter use Chat Completions with JSON output.
+3. Choose the current chapter or the entire book. Edit the English or Brazilian Portuguese prompt. Each language has its own local template. Keep secrets out of prompts.
+4. **Start review** sends text, metadata, chapter information, layout hints and instructions through a loopback-only Vite route to the selected provider. Long selections are split into independent batches. Provider fees and data policies apply. Cancel stops subsequent requests, but the provider may already have processed the current batch.
+5. Inspect each proposed replacement and its reason. Uncheck unwanted changes. Layout suggestions apply to the entire book. **Export revised EPUB** downloads a new file without updating the editor draft. Closing the dialog discards the report and clears the API key field.
+
+The local route accepts same-origin requests on HTTP localhost only. It forwards keys in memory and does not save them. A static build alone cannot run live review. Use a trusted local machine and avoid sharing network traces. The review can miss issues across batches, inline formatting boundaries or complex CSS. Check the final EPUB and reader previews manually.
 
 ## Interface and previews
 
